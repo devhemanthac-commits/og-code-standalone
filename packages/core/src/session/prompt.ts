@@ -18,6 +18,7 @@ import { Skill } from "../skill.js"
 import { SessionBlob } from "./blob.js"
 import { AttachmentError, SkillNotFoundError } from "./error.js"
 import { SessionStored } from "./stored.js"
+import { selectOgEvidence } from "./og-evidence.js"
 
 // Image types the resizer can decode; others such as HEIC and AVIF go to the provider unchanged.
 const RESIZABLE_IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"])
@@ -52,7 +53,9 @@ export const prepare = Effect.fn("SessionPrompt.prepare")(function* (request: {
     delivery: request.input.delivery ?? "steer",
   })
   const input = event.prompt
-  const files = input.files ? yield* Effect.forEach(input.files, materializeAttachment, { concurrency: 8 }) : undefined
+  const files = input.files
+    ? yield* Effect.forEach(input.files, (file) => materializeAttachment(file, input.text), { concurrency: 8 })
+    : undefined
   const requested = input.skills
   const selected = yield* Effect.gen(function* () {
     if (!requested?.length) return undefined
@@ -92,6 +95,7 @@ export const prepare = Effect.fn("SessionPrompt.prepare")(function* (request: {
 
 const materializeAttachment = Effect.fn("SessionPrompt.materializeAttachment")(function* (
   input: PromptInput.FileAttachment,
+  question: string,
 ) {
   // Stored blob bytes were normalized when first admitted, so a `media:` ref re-admits them unchanged.
   const ref = Schema.decodeUnknownOption(SessionStored.Ref)(input.uri)
@@ -140,11 +144,22 @@ const materializeAttachment = Effect.fn("SessionPrompt.materializeAttachment")(f
             .join("\n"),
         )
       : resolved.bytes
+  // Explicitly attached Workbench files add only selected text; line-range and other attachments keep upstream behavior.
+  const og = fileName?.toLowerCase().endsWith(".og") && resolved.start === undefined && detected !== "application/x-directory"
+  const selected = og
+    ? Buffer.from(
+        yield* Effect.try({
+          try: () => selectOgEvidence(content, question),
+          catch: (error) =>
+            new AttachmentError({ uri: label, message: error instanceof Error ? error.message : "Invalid .og evidence" }),
+        }),
+      )
+    : content
   const base64 =
-    content === resolved.bytes && resolved.base64 !== undefined
+    selected === resolved.bytes && resolved.base64 !== undefined
       ? resolved.base64
-      : Buffer.from(content).toString("base64")
-  const normalized = yield* normalizeImageAttachment(input, base64, mime)
+      : Buffer.from(selected).toString("base64")
+  const normalized = yield* normalizeImageAttachment(input, base64, og ? "text/plain" : mime)
   const attachment = FileAttachment.create({
     data: normalized.data,
     mime: normalized.mime,

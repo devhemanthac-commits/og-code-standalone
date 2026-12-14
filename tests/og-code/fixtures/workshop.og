@@ -1,0 +1,56 @@
+::meta
+title: PDF evidence
+version: 1.0.0
+::end
+
+::index
+p1-l1 | concept | all | 0.5 | campus, illustrative, notice, workshop
+p1-l2 | concept | all | 0.5 | category, deadline
+p1-l3 | concept | all | 0.5 | 31, january, robotics, workshop
+p2-l1 | note | all | 0.5 | february, mysuru, outside
+::end
+
+::node[p1-l1]
+->[:scope=all]
+::dense
+campus, illustrative, notice, workshop
+::end
+::full
+Source: PDF p. 1
+Illustrative campus workshop notice
+::end
+::end
+
+::node[p1-l2]
+->[:scope=all]
+::dense
+category, deadline
+::end
+::full
+Source: PDF p. 1
+Category                              Deadline
+::end
+::end
+
+::node[p1-l3]
+->[:scope=all]
+->[:requires=p2-l1,p1-l2]
+::dense
+31, january, robotics, workshop
+::end
+::full
+Source: PDF p. 1
+Robotics workshop                     31 January [1]
+::end
+::end
+
+::node[p2-l1]
+->[:scope=all]
+::dense
+february, mysuru, outside
+::end
+::full
+Source: PDF p. 2
+[1] Outside Mysuru: 5 February.
+::end
+::end

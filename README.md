@@ -1,116 +1,46 @@
-<p align="center">
-  <a href="https://opencode.ai">
-    <picture>
-      <source srcset=".github/assets/logo-ornate-dark.svg" media="(prefers-color-scheme: dark)">
-      <source srcset=".github/assets/logo-ornate-light.svg" media="(prefers-color-scheme: light)">
-      <img src=".github/assets/logo-ornate-light.svg" alt="OpenCode logo">
-    </picture>
-  </a>
-</p>
-<p align="center">The open source AI coding agent.</p>
-<p align="center">
-  <a href="https://opencode.ai/discord"><img alt="Discord" src="https://img.shields.io/discord/1391832426048651334?style=flat-square&label=discord" /></a>
-  <a href="https://www.npmjs.com/package/@opencode/cli"><img alt="npm" src="https://img.shields.io/npm/v/@opencode/cli?style=flat-square" /></a>
-  <a href="https://github.com/anomalyco/opencode/actions/workflows/release.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/anomalyco/opencode/release.yml?style=flat-square&branch=dev" /></a>
-</p>
+# OG CODE
 
-<p align="center">
-  <a href="README.md">English</a> |
-  <a href="README.zh.md">简体中文</a> |
-  <a href="README.zht.md">繁體中文</a> |
-  <a href="README.ko.md">한국어</a> |
-  <a href="README.de.md">Deutsch</a> |
-  <a href="README.es.md">Español</a> |
-  <a href="README.fr.md">Français</a> |
-  <a href="README.it.md">Italiano</a> |
-  <a href="README.da.md">Dansk</a> |
-  <a href="README.ja.md">日本語</a> |
-  <a href="README.pl.md">Polski</a> |
-  <a href="README.ru.md">Русский</a> |
-  <a href="README.bs.md">Bosanski</a> |
-  <a href="README.ar.md">العربية</a> |
-  <a href="README.no.md">Norsk</a> |
-  <a href="README.br.md">Português (Brasil)</a> |
-  <a href="README.th.md">ไทย</a> |
-  <a href="README.tr.md">Türkçe</a> |
-  <a href="README.uk.md">Українська</a> |
-  <a href="README.bn.md">বাংলা</a> |
-  <a href="README.gr.md">Ελληνικά</a> |
-  <a href="README.vi.md">Tiếng Việt</a>
-</p>
+An independent product built from an OpenCode clone maintained by [Hemanth Kumar M](https://github.com/devhemanthac-commits). OG CODE adds optional ObjectGraph document evidence to the coding workflow.
 
-[![OpenCode Terminal UI](services/site/public/v1/docs/assets/lander/screenshot.png)](https://opencode.ai)
+**Source:** [devhemanthac-commits/og-code-standalone](https://github.com/devhemanthac-commits/og-code-standalone) · **Upstream:** [anomalyco/opencode](https://github.com/anomalyco/opencode)
 
----
+## Try the preview
 
-### Installation
+Use the Bun version pinned in the root package.json. From the repository:
 
-```bash
-# YOLO
-curl -fsSL https://opencode.ai/v2/install | bash
+    bun install --frozen-lockfile
+    bun run dev --standalone
 
-# Package managers
-npm i -g @opencode/cli@latest      # or bun/pnpm/yarn
-brew install anomalyco/tap/opencode-v2 # macOS and Linux (recommended, always up to date)
-brew install opencode              # macOS and Linux (official brew formula, updated less)
-sudo pacman -S opencode            # Arch Linux (Stable)
-paru -S opencode-beta              # Arch Linux (Latest from AUR)
-mise use -g opencode               # Any OS
-nix run github:anomalyco/opencode  # Nix
-```
+Attach an existing .og exported from [OG Workbench](https://og-workbench.pages.dev/) and ask a specific question about it. In the terminal, use the existing file attachment or @file workflow. For example, attach tests/og-code/fixtures/workshop.og and ask for the robotics workshop deadline, including the outside-Mysuru exception. The original export contains both the table row and the linked footnote.
 
-> [!TIP]
-> Remove versions older than 0.1.x before installing.
+For this preview, normal attachments and all upstream provider, configuration, and plugin identifiers remain on their existing paths. There is no separate installer or package registry release yet.
 
-### Desktop App (BETA)
+## What is supported
 
-OpenCode is also available as a desktop application. Download it from [opencode.ai/download](https://opencode.ai/download).
+- The single-line evidence subset produced by OG Workbench, not the entire [ObjectGraph specification](https://github.com/OpenGigantic/hachi/blob/main/spec/og-spec-v1.0.md). Conversion remains in OG Workbench; this feature reads existing exports.
+- Selection uses overlap with query terms, a boost for an exact quoted phrase, and bounded traversal of related notes. It passes only selected excerpts and their citations to the configured model provider.
+- The parser does not execute content, follow external URLs, or request additional filesystem permissions. Document text is quoted as untrusted data. This is not antivirus or a guarantee that a model will ignore instructions in the document. Avoid attaching confidential files to an external model.
+- The preview limits .og attachments to 2 MiB, 12,000 nodes, and about 7,000 characters of evidence. An unsupported export gets an error rather than an unbounded context dump.
 
-| Platform              | Download                           |
-| --------------------- | ---------------------------------- |
-| macOS (Apple Silicon) | `opencode-desktop-mac-arm64.dmg`   |
-| macOS (Intel)         | `opencode-desktop-mac-x64.dmg`     |
-| Windows               | `opencode-desktop-win-x64.exe`     |
-| Linux                 | `.deb`, `.rpm`, or `.AppImage`     |
+## Test the reader
 
-```bash
-# macOS (Homebrew)
-brew install --cask opencode-desktop
-```
+    node --test tests/og-code/evidence.test.ts
 
-To build OpenCode (Rune) from source or try `dev` desktop builds, see [`packages/desktop`](./packages/desktop).
+The tests cover a real Workbench export, linked evidence, missing matches, instruction-like text, invalid data, and the context budget.
 
-#### Installation Directory
+## Attribution
 
-The install script installs OpenCode to `$HOME/.opencode/bin`.
+Based on [OpenCode](https://github.com/anomalyco/opencode) and its contributors. OG CODE is not affiliated with the OpenCode team. The original [MIT license and copyright notice](LICENSE) are retained. Upstream tools, documentation, services, and integration names remain credited and are not operated by OG CODE.
 
-### Agents
+## Branding and compatibility
 
-OpenCode includes two built-in agents you can switch between with the `Tab` key.
+The terminal and desktop/web app display **OG CODE**. This repository owns the
+project README, documentation menu, feedback, and issue-reporting links. The
+standalone repo URL is the source of truth; the older fork is only for proposing
+ObjectGraph upstream.
 
-- **build** - Default, full-access agent for development work
-- **plan** - Read-only agent for analysis and code exploration
-  - Denies file edits by default
-  - Asks permission before running bash commands
-  - Ideal for exploring unfamiliar codebases or planning changes
-
-Also included is a **general** subagent for complex searches and multistep tasks.
-This is used internally and can be invoked using `@general` in messages.
-
-Learn more about [agents](https://opencode.ai/docs/agents).
-
-### Documentation
-
-For more info on how to configure OpenCode, [**head over to our docs**](https://opencode.ai/docs).
-
-### Contributing
-
-If you're interested in contributing to OpenCode, please read our [contributing docs](./CONTRIBUTING.md) before submitting a pull request.
-
-### Building on OpenCode
-
-If you are working on a project that's related to OpenCode and is using "opencode" as part of its name, for example "opencode-dashboard" or "opencode-mobile", please add a note to your README to clarify that it is not built by the OpenCode team and is not affiliated with us in any way.
-
----
-
-**Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+The MIT notices, upstream attribution and migration references remain unchanged.
+Existing package and plugin identifiers, config keys, protocol headers, provider
+and authentication endpoints, schema URLs, and release plumbing are compatibility
+contracts, not OG CODE links. OpenCode's inherited marketing site and release
+automation are reference source, not OG CODE services or deployments.

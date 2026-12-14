@@ -886,6 +886,38 @@ describe("Session.prompt", () => {
     }),
   )
 
+  it.effect("admits selected ObjectGraph evidence without changing a simultaneous text attachment", () =>
+    Effect.gen(function* () {
+      yield* setup
+      const session = yield* Session.Service
+      const node = (id: string, page: number, text: string, dependency = "") =>
+        `::node[${id}]\n${dependency}::full\nSource: PDF p. ${page}\n${text}\n::end\n::end\n`
+      const graph =
+        "::meta\ntitle: Example\n::end\n" +
+        node("p1-l1", 1, "January 31 registration", "->[:requires=p2-l1]\n") +
+        node("p2-l1", 2, "February 5 for outside Mysuru") +
+        node("p3-l1", 3, "Unrelated banana")
+      const uri = (content: string) => `data:text/plain;base64,${Buffer.from(content).toString("base64")}`
+      const message = yield* session.prompt({
+        sessionID,
+        text: 'Find "January 31"',
+        files: [
+          { uri: uri(graph), name: "workshop.og" },
+          { uri: uri("ordinary text"), name: "notes.txt" },
+        ],
+        resume: false,
+      })
+
+      const [og, ordinary] = message.payload.files ?? []
+      expect(og?.mime).toBe("text/plain")
+      const excerpt = Buffer.from(og?.data ?? "", "base64").toString()
+      expect(excerpt).toContain("January 31 registration")
+      expect(excerpt).toContain("February 5 for outside Mysuru")
+      expect(excerpt).not.toContain("Unrelated banana")
+      expect(ordinary?.data).toBe(Buffer.from("ordinary text").toString("base64"))
+    }),
+  )
+
   it.effect("rejects malformed base64 data URLs", () =>
     Effect.gen(function* () {
       yield* setup
